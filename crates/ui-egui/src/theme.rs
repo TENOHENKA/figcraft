@@ -73,13 +73,13 @@ pub struct Tokens {
     pub tab_groups: [Color32; 8],
 }
 
-/// FigCraft's brand green for solid surfaces.
-pub const BRAND: Color32 = Color32::from_rgb(0x02, 0xDA, 0x96);
-/// Contrast-safe green for thin selection outlines and white-on-green labels.
+/// FigCraft's brand Pink Candy accent for solid surfaces.
+pub const BRAND: Color32 = Color32::from_rgb(0xFF, 0x5C, 0xA8);
+/// Contrast-safe berry rose for thin selection outlines and white-on-pink labels.
 /// It reaches 4.5:1 on white and 3:1 on the dark canvas.
-pub const ACCENT: Color32 = Color32::from_rgb(0x00, 0x87, 0x5F);
-/// Ink on the bright green brand surface (white would not have enough contrast).
-pub const ACCENT_ON: Color32 = Color32::from_rgb(0x07, 0x35, 0x2A);
+pub const ACCENT: Color32 = Color32::from_rgb(0xC7, 0x2C, 0x78);
+/// Ink on the bright pink candy brand surface.
+pub const ACCENT_ON: Color32 = Color32::from_rgb(0x2B, 0x08, 0x19);
 /// Id of the canvas overlays' accent for this frame ([`set_canvas_page`]).
 const CANVAS_ACCENT: &str = "figcraft-canvas-accent";
 
@@ -318,15 +318,15 @@ impl Tokens {
             field_hover_border: Color32::from_rgb(0xE6, 0xE6, 0xE6),
             accent: BRAND,
             accent_strong: ACCENT,
-            accent_hover: Color32::from_rgb(0x00, 0xAD, 0x78),
+            accent_hover: Color32::from_rgb(0xE0, 0x3E, 0x8E),
             accent_on: ACCENT_ON,
             tool_foreground: ACCENT_ON,
-            // Darker green keeps links and labels legible on white and selected rows.
-            accent_text: Color32::from_rgb(0x00, 0x7A, 0x56),
+            // Darker berry pink keeps links and labels legible on white and selected rows.
+            accent_text: Color32::from_rgb(0xB8, 0x22, 0x6C),
             accent_edge: Color32::TRANSPARENT,
             text_selection: BRAND.gamma_multiply(SELECTION_TINT),
-            selected_row: Color32::from_rgb(0xE0, 0xFB, 0xF1),
-            selected_row_child: Color32::from_rgb(0xF1, 0xFC, 0xF7),
+            selected_row: Color32::from_rgb(0xFF, 0xE6, 0xF2),
+            selected_row_child: Color32::from_rgb(0xFF, 0xF2, 0xF8),
             // A shade darker than the canvas purple: 5.5:1 on white, 4.7:1 on the selected
             // component row and 5.0:1 on a hovered row (the canvas purple reaches 3.8:1 and 4.1:1).
             component: Color32::from_rgb(0x86, 0x38, 0xF0),
@@ -345,7 +345,7 @@ impl Tokens {
             menu_text: Color32::from_rgb(0xFF, 0xFF, 0xFF),
             menu_hover: ACCENT,
             menu_dim: Color32::from_rgb(0x9A, 0x9A, 0x9A),
-            focus: Color32::from_rgb(0x00, 0x7A, 0x56),
+            focus: Color32::from_rgb(0xB8, 0x22, 0x6C),
             tab_groups: [
                 Color32::from_rgb(0x6E, 0x6E, 0x6E),
                 Color32::from_rgb(0x1F, 0x63, 0xD6),
@@ -362,51 +362,47 @@ impl Tokens {
     pub fn dark() -> Self {
         Self {
             dark: true,
-            bg: Color32::from_rgb(0x2C, 0x2C, 0x2C),
-            panel: Color32::from_rgb(0x2C, 0x2C, 0x2C),
-            canvas: Color32::from_rgb(0x1E, 0x1E, 0x1E),
-            border: Color32::from_rgb(0x44, 0x44, 0x44),
-            border_strong: Color32::from_rgb(0x55, 0x55, 0x55),
-            text: Color32::from_rgb(0xFF, 0xFF, 0xFF),
-            // Labels and secondary icons: 7:1 or more (WCAG AAA) on panels, fields, hovered and
-            // selected rows (#B3B3B3 was 5.4:1 on a selected row, #3071), still greyer than text.
-            text_secondary: Color32::from_rgb(0xD0, 0xD0, 0xD0),
-            text_tertiary: Color32::from_rgb(0x88, 0x88, 0x88),
-            // White, as the text beside them.
-            icon: Color32::WHITE,
-            icon_secondary: Color32::from_rgb(0xD0, 0xD0, 0xD0),
-            hover: Color32::from_rgb(0x38, 0x38, 0x38),
-            pressed: Color32::from_rgb(0x44, 0x44, 0x44),
-            field: Color32::from_rgb(0x38, 0x38, 0x38),
-            field_hover_border: Color32::from_rgb(0x4D, 0x4D, 0x4D),
+            // Dark Pink Candy: deep berry-plum surfaces with vibrant pink candy accents.
+            bg: Color32::from_rgb(0x1F, 0x14, 0x1D),
+            panel: Color32::from_rgb(0x1F, 0x14, 0x1D),
+            canvas: Color32::from_rgb(0x14, 0x0C, 0x13),
+            border: Color32::from_rgb(0x3D, 0x29, 0x3A),
+            border_strong: Color32::from_rgb(0x54, 0x39, 0x50),
+            text: Color32::from_rgb(0xFF, 0xF5, 0xFA),
+            text_secondary: Color32::from_rgb(0xDF, 0xC4, 0xD6),
+            text_tertiary: Color32::from_rgb(0x9B, 0x7C, 0x91),
+            icon: Color32::from_rgb(0xFF, 0xF5, 0xFA),
+            icon_secondary: Color32::from_rgb(0xDF, 0xC4, 0xD6),
+            hover: Color32::from_rgb(0x2D, 0x1D, 0x2A),
+            pressed: Color32::from_rgb(0x3B, 0x26, 0x37),
+            field: Color32::from_rgb(0x2D, 0x1D, 0x2A),
+            field_hover_border: Color32::from_rgb(0x54, 0x39, 0x50),
             accent: BRAND,
             accent_strong: ACCENT,
-            accent_hover: Color32::from_rgb(0x52, 0xE9, 0xB7),
+            accent_hover: Color32::from_rgb(0xFF, 0x85, 0xC0),
             accent_on: ACCENT_ON,
             tool_foreground: ACCENT_ON,
-            accent_text: Color32::from_rgb(0x52, 0xE9, 0xB7),
+            accent_text: Color32::from_rgb(0xFF, 0x85, 0xC0),
             accent_edge: Color32::TRANSPARENT,
             text_selection: BRAND.gamma_multiply(SELECTION_TINT),
-            selected_row: Color32::from_rgb(0x16, 0x42, 0x36),
-            selected_row_child: Color32::from_rgb(0x12, 0x37, 0x2D),
-            // 5.4:1 on the panel, 4.6:1 on the selected component row, 4.5:1 on a hovered row
-            // (the canvas purple reaches 3.1:1 and 2.7:1, #1903).
+            selected_row: Color32::from_rgb(0x4A, 0x19, 0x36),
+            selected_row_child: Color32::from_rgb(0x36, 0x13, 0x28),
             component: Color32::from_rgb(0xD2, 0x7C, 0xFF),
-            component_row: Color32::from_rgb(0x3E, 0x30, 0x52),
-            component_row_child: Color32::from_rgb(0x36, 0x2B, 0x47),
-            danger: Color32::from_rgb(0xF2, 0x48, 0x22),
+            component_row: Color32::from_rgb(0x3E, 0x26, 0x4E),
+            component_row_child: Color32::from_rgb(0x33, 0x20, 0x42),
+            danger: Color32::from_rgb(0xFF, 0x5A, 0x6E),
             success: DEV_READY,
             warning: Color32::from_rgb(0xFF, 0xCD, 0x29),
-            guide: Color32::from_rgb(0xF2, 0x48, 0x22),
-            padding_grip: Color32::from_rgb(0xF2, 0x48, 0x8C),
+            guide: Color32::from_rgb(0xFF, 0x5C, 0xA8),
+            padding_grip: Color32::from_rgb(0xFF, 0x85, 0xC0),
             padding_grip_border: Color32::WHITE,
-            tab_bar: Color32::from_rgb(0x1E, 0x1E, 0x1E),
-            tab_active: Color32::from_rgb(0x2C, 0x2C, 0x2C),
-            shadow: Color32::from_black_alpha(90),
-            menu: Color32::from_rgb(0x1E, 0x1E, 0x1E),
-            menu_text: Color32::from_rgb(0xFF, 0xFF, 0xFF),
+            tab_bar: Color32::from_rgb(0x14, 0x0C, 0x13),
+            tab_active: Color32::from_rgb(0x1F, 0x14, 0x1D),
+            shadow: Color32::from_black_alpha(100),
+            menu: Color32::from_rgb(0x18, 0x0F, 0x17),
+            menu_text: Color32::from_rgb(0xFF, 0xF5, 0xFA),
             menu_hover: ACCENT,
-            menu_dim: Color32::from_rgb(0x9A, 0x9A, 0x9A),
+            menu_dim: Color32::from_rgb(0xA8, 0x89, 0x9E),
             focus: BRAND,
             tab_groups: [
                 Color32::from_rgb(0xA0, 0xA0, 0xA0),
