@@ -913,6 +913,13 @@ fn margin_of(n: &Node, drops: bool) -> f64 {
         .map(|e| match &e.kind {
             EffectKind::LayerBlur(b) => b.max_radius() * 2.0,
             EffectKind::Texture(t) => t.radius.abs(),
+            EffectKind::OuterGlow(g) => g.reach() * 1.35,
+            EffectKind::AlphaOutline(o) => o.reach() * 1.2,
+            EffectKind::MotionBlur(m) => m.reach() * 1.2,
+            EffectKind::ChromaticAberration(c) => c.reach() * 1.2,
+            EffectKind::Glitch(g) => g.reach() * 1.2,
+            EffectKind::InnerGlow(g) => g.sanitized().radius * 2.0,
+            EffectKind::Sharpen(s) => s.sanitized().radius * 2.0,
             _ => 0.0,
         })
         .map(finite)
@@ -1261,10 +1268,11 @@ fn draw_layer(ctx: &Ctx, pix: &mut Pixmap, n: &Node, parent_xf: Affine, depth: u
     } else {
         // Kept apart, the backdrop isn't in the layer yet: the shadows are cast from the content
         // with the layer effects it will get (a copy only when it gets some).
-        let layer_fx = n
-            .effects
-            .iter()
-            .any(|e| e.shows() && matches!(e.kind, EffectKind::LayerBlur(_) | EffectKind::Noise(_) | EffectKind::Texture(_) | EffectKind::Shader(_)));
+        let layer_fx = n.effects.iter().any(|e| {
+            e.shows()
+                && (matches!(e.kind, EffectKind::LayerBlur(_) | EffectKind::Noise(_) | EffectKind::Texture(_) | EffectKind::Shader(_))
+                    || e.kind.is_custom_fx())
+        });
         let content = (casts && layer_fx).then(|| {
             let mut c = layer.clone();
             layer_effects(ctx, &mut c, n, id, lxf);
@@ -1373,6 +1381,9 @@ fn layer_effects(ctx: &Ctx, layer: &mut Pixmap, n: &Node, id: NodeId, lxf: Affin
                 // The pointer in the layer's own coordinates.
                 let pointer = ctx.live.pointer.map(|p| ctx.doc.world_transform(id).inverse() * p);
                 crate::shader::shader(layer, s, lxf, (n.width, n.height), ctx.live.time, pointer);
+            }
+            kind if kind.is_custom_fx() => {
+                crate::custom_fx::apply(layer, kind, (n.width, n.height), lxf, ctx.scale);
             }
             _ => {}
         }

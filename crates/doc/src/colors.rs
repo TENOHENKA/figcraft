@@ -31,7 +31,28 @@ impl Effect {
                 f(&mut s.color);
                 f(&mut s.secondary);
             }
-            EffectKind::LayerBlur { .. } | EffectKind::BackgroundBlur { .. } | EffectKind::Texture(_) | EffectKind::Glass(_) => {}
+            EffectKind::OuterGlow(g) => f(&mut g.color),
+            EffectKind::InnerGlow(g) => f(&mut g.color),
+            EffectKind::Vignette(v) => f(&mut v.color),
+            EffectKind::AlphaOutline(o) => f(&mut o.color),
+            EffectKind::Halftone(h) => {
+                f(&mut h.color);
+                f(&mut h.secondary);
+            }
+            EffectKind::GradientMap(g) => {
+                f(&mut g.color);
+                f(&mut g.secondary);
+            }
+            EffectKind::LayerBlur { .. }
+            | EffectKind::BackgroundBlur { .. }
+            | EffectKind::Texture(_)
+            | EffectKind::Glass(_)
+            | EffectKind::ZoomBlur(_)
+            | EffectKind::MotionBlur(_)
+            | EffectKind::ChromaticAberration(_)
+            | EffectKind::Glitch(_)
+            | EffectKind::Pixelate(_)
+            | EffectKind::Sharpen(_) => {}
         }
     }
 }

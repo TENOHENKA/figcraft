@@ -582,6 +582,16 @@ pub fn scale_node(doc: &mut Document, id: NodeId, k: f64) -> Result<()> {
                     let (lo, hi) = figcraft_doc::Shader::SCALE_RANGE;
                     s.scale = (s.sanitized().scale * k).clamp(lo, hi);
                 }
+                EffectKind::OuterGlow(g) => *g = g.scaled(k),
+                EffectKind::InnerGlow(g) => *g = g.scaled(k),
+                EffectKind::AlphaOutline(o) => *o = o.scaled(k),
+                EffectKind::MotionBlur(m) => *m = m.scaled(k),
+                EffectKind::ChromaticAberration(c) => *c = c.scaled(k),
+                EffectKind::Halftone(h) => *h = h.scaled(k),
+                EffectKind::Glitch(g) => *g = g.scaled(k),
+                EffectKind::Pixelate(p) => *p = p.scaled(k),
+                EffectKind::Sharpen(s) => *s = s.scaled(k),
+                EffectKind::Vignette(_) | EffectKind::ZoomBlur(_) | EffectKind::GradientMap(_) => {}
             }
         }
         if let Some(l) = n.layout.as_mut() {

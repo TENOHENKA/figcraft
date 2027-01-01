@@ -484,6 +484,31 @@ pub fn properties_with(doc: &Document, id: NodeId, fmt: ColorFormat) -> Vec<Sect
                 format!("{} {} {}° {} {}", s.pattern.label(), num(s.scale), num(s.angle), color_text(s.color), color_text(s.secondary)),
             )
             .color(s.color),
+            EffectKind::OuterGlow(g) => {
+                prop("Outer glow", format!("{} {} {}% {}", num(g.radius), num(g.spread), pct(g.intensity), color_text(g.color))).color(g.color)
+            }
+            EffectKind::InnerGlow(g) => {
+                prop("Inner glow", format!("{} {}% {}% {}", num(g.radius), pct(g.choke), pct(g.intensity), color_text(g.color))).color(g.color)
+            }
+            EffectKind::Vignette(v) => {
+                prop("Vignette", format!("{}% size {}% feather {}% {}", pct(v.intensity), pct(v.size), pct(v.feather), color_text(v.color)))
+                    .color(v.color)
+            }
+            EffectKind::AlphaOutline(o) => {
+                prop("Alpha outline", format!("{} soft {} {}", num(o.width), num(o.softness), color_text(o.color))).color(o.color)
+            }
+            EffectKind::ZoomBlur(z) => prop("Zoom blur", format!("{}% ({}%, {}%)", pct(z.strength), pct(z.center_x), pct(z.center_y))),
+            EffectKind::MotionBlur(m) => prop("Motion blur", format!("{} {}°", num(m.distance), num(m.angle))),
+            EffectKind::ChromaticAberration(c) => {
+                prop("Chromatic aberration", format!("{} {}°{}", num(c.amount), num(c.angle), if c.radial { " radial" } else { "" }))
+            }
+            EffectKind::Halftone(h) => prop("Halftone", format!("{} {}° {}%", num(h.size), num(h.angle), pct(h.contrast))).color(h.color),
+            EffectKind::Glitch(g) => prop("Glitch / CRT", format!("{}% scanlines {}% block {}", pct(g.intensity), pct(g.scanlines), num(g.block_size))),
+            EffectKind::Pixelate(p) => prop("Pixelate", num(p.size)),
+            EffectKind::Sharpen(s) => prop("Sharpen", format!("{}% r{}", pct(s.amount), num(s.radius))),
+            EffectKind::GradientMap(g) => {
+                prop("Gradient map", format!("{}% {} {}", pct(g.intensity), color_text(g.color), color_text(g.secondary))).color(g.color)
+            }
         })
         .collect();
     if !effects.is_empty() {

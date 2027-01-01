@@ -292,6 +292,11 @@ impl<'d> Exporter<'d> {
                 self.warn("shader effects are left out: the format has none");
                 return None;
             }
+            other if other.is_custom_fx() => {
+                self.warn("custom effects are left out: the format has none");
+                return None;
+            }
+            _ => return None,
         }
         Some(o(f))
     }

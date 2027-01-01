@@ -1,0 +1,30 @@
+name: Build Custom FigCraft (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - custom-effects
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build figcraft.exe (release)
+        run: cargo build --release -p figcraft
+
+      - name: Upload figcraft.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: figcraft-windows-custom-effects
+          path: target/release/figcraft.exe
+          if-no-files-found: error

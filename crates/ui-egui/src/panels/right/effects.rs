@@ -45,14 +45,16 @@ pub(crate) fn effects(app: &mut FigApp, ui: &mut Ui, doc: &Document, sel: &[Node
             let w = ui.available_width() - 60.0;
             let resp = widgets::dropdown(ui, tr(e.label()), w, None);
             menu_popup(&resp).show(|ui| {
-                for (l, ty) in Effect::TYPES {
-                    if menu_item(ui, tr(l), "")
-                        && let Some(ne) = Effect::of_type(ty)
-                    {
-                        replaced |= app.run("effect.set", json!({"ids": ids, "index": i, "effect": ne})).is_some();
-                        ui.close();
+                egui::ScrollArea::vertical().max_height(420.0).show(ui, |ui| {
+                    for (l, ty) in Effect::TYPES {
+                        if menu_item(ui, tr(l), "")
+                            && let Some(ne) = Effect::of_type(ty)
+                        {
+                            replaced |= app.run("effect.set", json!({"ids": ids, "index": i, "effect": ne})).is_some();
+                            ui.close();
+                        }
                     }
-                }
+                });
             });
             let (toggle, remove) = widgets::tight_end(ui, |ui| {
                 (
@@ -408,6 +410,249 @@ fn effect_settings(app: &mut FigApp, ui: &mut Ui, ids: &[NodeId], i: usize, e: &
             row(ui, 32.0, |ui| fx_color(app, ui, ids, i, e, false, &edit_color));
             row(ui, 32.0, |ui| fx_color(app, ui, ids, i, e, true, &edit_color));
         }
+        other if other.is_custom_fx() => {
+            custom_effect_settings(app, ui, ids, i, e, half, &set, &edit, &edit_color);
+        }
+        _ => {}
+    }
+}
+
+/// Apply an effect edit (`set`) and optional scrub edit (`edit`) for the 12 custom effects.
+#[allow(clippy::too_many_arguments, clippy::cognitive_complexity)]
+fn custom_effect_settings(
+    app: &mut FigApp,
+    ui: &mut Ui,
+    ids: &[NodeId],
+    i: usize,
+    e: &Effect,
+    half: f32,
+    set: &dyn Fn(&mut FigApp, Effect, Option<bool>),
+    edit: &dyn Fn(&mut FigApp, Option<FieldEdit>, &dyn Fn(f64) -> Effect),
+    edit_color: &ColorEdit<'_>,
+) {
+    let pct = |v: f64| Some((v * 100.0).round());
+    match &e.kind {
+        EffectKind::OuterGlow(g) => {
+            let with = |f: &dyn Fn(&mut figcraft_doc::OuterGlow)| {
+                tweaked(e, |k| {
+                    if let EffectKind::OuterGlow(x) = k {
+                        f(x);
+                    }
+                })
+            };
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_ogr", i)), Lead::Text(tr("Radius")), Some(g.radius), "", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.radius = v.clamp(0.0, 500.0)));
+                let ed = widgets::number_field(ui, Id::unique(("fx_ogs", i)), Lead::Text(tr("Spread")), Some(g.spread), "", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.spread = v.clamp(0.0, 200.0)));
+            });
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_ogi", i)), Lead::Text(tr("Intensity")), pct(g.intensity), "%", ui.available_width(), 5.0);
+                edit(app, ed, &|v| with(&|x| x.intensity = (v / 100.0).clamp(0.0, 5.0)));
+            });
+            row(ui, 32.0, |ui| fx_color(app, ui, ids, i, e, false, edit_color));
+        }
+        EffectKind::InnerGlow(g) => {
+            let with = |f: &dyn Fn(&mut figcraft_doc::InnerGlow)| {
+                tweaked(e, |k| {
+                    if let EffectKind::InnerGlow(x) = k {
+                        f(x);
+                    }
+                })
+            };
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_igr", i)), Lead::Text(tr("Radius")), Some(g.radius), "", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.radius = v.clamp(0.0, 500.0)));
+                let ed = widgets::number_field(ui, Id::unique(("fx_igc", i)), Lead::Text(tr("Choke")), pct(g.choke), "%", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.choke = (v / 100.0).clamp(0.0, 0.95)));
+            });
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_igi", i)), Lead::Text(tr("Intensity")), pct(g.intensity), "%", ui.available_width(), 5.0);
+                edit(app, ed, &|v| with(&|x| x.intensity = (v / 100.0).clamp(0.0, 5.0)));
+            });
+            row(ui, 32.0, |ui| fx_color(app, ui, ids, i, e, false, edit_color));
+        }
+        EffectKind::Vignette(v) => {
+            let with = |f: &dyn Fn(&mut figcraft_doc::Vignette)| {
+                tweaked(e, |k| {
+                    if let EffectKind::Vignette(x) = k {
+                        f(x);
+                    }
+                })
+            };
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_vi", i)), Lead::Text(tr("Intensity")), pct(v.intensity), "%", half, 1.0);
+                edit(app, ed, &|val| with(&|x| x.intensity = (val / 100.0).clamp(0.0, 1.0)));
+                let ed = widgets::number_field(ui, Id::unique(("fx_vs", i)), Lead::Text(tr("Size")), pct(v.size), "%", half, 1.0);
+                edit(app, ed, &|val| with(&|x| x.size = (val / 100.0).clamp(0.0, 1.0)));
+            });
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_vf", i)), Lead::Text(tr("Feather")), pct(v.feather), "%", ui.available_width(), 1.0);
+                edit(app, ed, &|val| with(&|x| x.feather = (val / 100.0).clamp(0.01, 1.0)));
+            });
+            row(ui, 32.0, |ui| fx_color(app, ui, ids, i, e, false, edit_color));
+        }
+        EffectKind::AlphaOutline(o) => {
+            let with = |f: &dyn Fn(&mut figcraft_doc::AlphaOutline)| {
+                tweaked(e, |k| {
+                    if let EffectKind::AlphaOutline(x) = k {
+                        f(x);
+                    }
+                })
+            };
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_aow", i)), Lead::Text(tr("Width")), Some(o.width), "", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.width = v.clamp(0.0, 200.0)));
+                let ed = widgets::number_field(ui, Id::unique(("fx_aos", i)), Lead::Text(tr("Softness")), Some(o.softness), "", half, 0.5);
+                edit(app, ed, &|v| with(&|x| x.softness = v.clamp(0.0, 50.0)));
+            });
+            row(ui, 32.0, |ui| fx_color(app, ui, ids, i, e, false, edit_color));
+        }
+        EffectKind::ZoomBlur(z) => {
+            let with = |f: &dyn Fn(&mut figcraft_doc::ZoomBlur)| {
+                tweaked(e, |k| {
+                    if let EffectKind::ZoomBlur(x) = k {
+                        f(x);
+                    }
+                })
+            };
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_zbs", i)), Lead::Text(tr("Strength")), pct(z.strength), "%", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.strength = (v / 100.0).clamp(0.0, 1.0)));
+                let ed = widgets::number_field(ui, Id::unique(("fx_zbn", i)), Lead::Text(tr("Samples")), Some(f64::from(z.samples)), "", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.samples = v.round().clamp(4.0, 64.0) as u32));
+            });
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_zbx", i)), Lead::Text("X"), pct(z.center_x), "%", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.center_x = (v / 100.0).clamp(0.0, 1.0)));
+                let ed = widgets::number_field(ui, Id::unique(("fx_zby", i)), Lead::Text("Y"), pct(z.center_y), "%", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.center_y = (v / 100.0).clamp(0.0, 1.0)));
+            });
+        }
+        EffectKind::MotionBlur(m) => {
+            let with = |f: &dyn Fn(&mut figcraft_doc::MotionBlur)| {
+                tweaked(e, |k| {
+                    if let EffectKind::MotionBlur(x) = k {
+                        f(x);
+                    }
+                })
+            };
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_mbd", i)), Lead::Text(tr("Distance")), Some(m.distance), "", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.distance = v.clamp(0.0, 400.0)));
+                let ed = widgets::number_field(ui, Id::unique(("fx_mba", i)), Lead::Text(tr("Angle")), Some(m.angle.round()), "°", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.angle = v.clamp(-180.0, 180.0)));
+            });
+        }
+        EffectKind::ChromaticAberration(c) => {
+            let with = |f: &dyn Fn(&mut figcraft_doc::ChromaticAberration)| {
+                tweaked(e, |k| {
+                    if let EffectKind::ChromaticAberration(x) = k {
+                        f(x);
+                    }
+                })
+            };
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_caa", i)), Lead::Text(tr("Amount")), Some(c.amount), "", half, 0.5);
+                edit(app, ed, &|v| with(&|x| x.amount = v.clamp(0.0, 200.0)));
+                let ed = widgets::number_field(ui, Id::unique(("fx_cag", i)), Lead::Text(tr("Angle")), Some(c.angle.round()), "°", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.angle = v.clamp(-180.0, 180.0)));
+            });
+            row(ui, 32.0, |ui| {
+                if widgets::checkbox(ui, c.radial, tr("Radial lens split")) {
+                    set(app, with(&|x| x.radial = !c.radial), None);
+                }
+            });
+        }
+        EffectKind::Halftone(h) => {
+            let with = |f: &dyn Fn(&mut figcraft_doc::Halftone)| {
+                tweaked(e, |k| {
+                    if let EffectKind::Halftone(x) = k {
+                        f(x);
+                    }
+                })
+            };
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_hts", i)), Lead::Text(tr("Size")), Some(h.size), "", half, 0.5);
+                edit(app, ed, &|v| with(&|x| x.size = v.clamp(2.0, 100.0)));
+                let ed = widgets::number_field(ui, Id::unique(("fx_hta", i)), Lead::Text(tr("Angle")), Some(h.angle.round()), "°", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.angle = v.clamp(-180.0, 180.0)));
+            });
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_htc", i)), Lead::Text(tr("Contrast")), pct(h.contrast), "%", half, 5.0);
+                edit(app, ed, &|v| with(&|x| x.contrast = (v / 100.0).clamp(0.1, 3.0)));
+                if widgets::checkbox(ui, h.monochrome, tr("Manga B&W")) {
+                    set(app, with(&|x| x.monochrome = !h.monochrome), None);
+                }
+            });
+            row(ui, 32.0, |ui| fx_color(app, ui, ids, i, e, false, edit_color));
+            row(ui, 32.0, |ui| fx_color(app, ui, ids, i, e, true, edit_color));
+        }
+        EffectKind::Glitch(g) => {
+            let with = |f: &dyn Fn(&mut figcraft_doc::Glitch)| {
+                tweaked(e, |k| {
+                    if let EffectKind::Glitch(x) = k {
+                        f(x);
+                    }
+                })
+            };
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_gli", i)), Lead::Text(tr("Glitch")), pct(g.intensity), "%", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.intensity = (v / 100.0).clamp(0.0, 1.0)));
+                let ed = widgets::number_field(ui, Id::unique(("fx_gls", i)), Lead::Text(tr("CRT")), pct(g.scanlines), "%", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.scanlines = (v / 100.0).clamp(0.0, 1.0)));
+            });
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_glb", i)), Lead::Text(tr("Slice")), Some(g.block_size), "", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.block_size = v.clamp(2.0, 200.0)));
+                let ed = widgets::number_field(ui, Id::unique(("fx_glk", i)), Lead::Text(tr("Seed")), Some(f64::from(g.seed)), "", half, 1.0);
+                edit(app, ed, &|v| with(&|x| x.seed = v.round().max(0.0) as u32));
+            });
+        }
+        EffectKind::Pixelate(p) => {
+            let with = |f: &dyn Fn(&mut figcraft_doc::Pixelate)| {
+                tweaked(e, |k| {
+                    if let EffectKind::Pixelate(x) = k {
+                        f(x);
+                    }
+                })
+            };
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_pxs", i)), Lead::Text(tr("Block")), Some(p.size), "", ui.available_width(), 1.0);
+                edit(app, ed, &|v| with(&|x| x.size = v.clamp(1.0, 256.0)));
+            });
+        }
+        EffectKind::Sharpen(s) => {
+            let with = |f: &dyn Fn(&mut figcraft_doc::Sharpen)| {
+                tweaked(e, |k| {
+                    if let EffectKind::Sharpen(x) = k {
+                        f(x);
+                    }
+                })
+            };
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_sha", i)), Lead::Text(tr("Amount")), pct(s.amount), "%", half, 5.0);
+                edit(app, ed, &|v| with(&|x| x.amount = (v / 100.0).clamp(0.0, 5.0)));
+                let ed = widgets::number_field(ui, Id::unique(("fx_shr", i)), Lead::Text(tr("Radius")), Some(s.radius), "", half, 0.2);
+                edit(app, ed, &|v| with(&|x| x.radius = v.clamp(0.5, 20.0)));
+            });
+        }
+        EffectKind::GradientMap(g) => {
+            let with = |f: &dyn Fn(&mut figcraft_doc::GradientMap)| {
+                tweaked(e, |k| {
+                    if let EffectKind::GradientMap(x) = k {
+                        f(x);
+                    }
+                })
+            };
+            row(ui, 32.0, |ui| {
+                let ed = widgets::number_field(ui, Id::unique(("fx_gmi", i)), Lead::Text(tr("Mix")), pct(g.intensity), "%", ui.available_width(), 1.0);
+                edit(app, ed, &|v| with(&|x| x.intensity = (v / 100.0).clamp(0.0, 1.0)));
+            });
+            row(ui, 32.0, |ui| fx_color(app, ui, ids, i, e, false, edit_color));
+            row(ui, 32.0, |ui| fx_color(app, ui, ids, i, e, true, edit_color));
+        }
+        _ => {}
     }
 }
 

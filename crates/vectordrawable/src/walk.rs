@@ -164,7 +164,7 @@ impl<'a> Walker<'a> {
     /// Effects have no Vector Drawable equivalent: each kind is noted.
     fn effects(&mut self, n: &Node) {
         for e in n.effects.iter().filter(|e| e.visible) {
-            let w = match e.kind {
+            let w = match &e.kind {
                 EffectKind::DropShadow(_) => Warn::DropShadow,
                 EffectKind::InnerShadow(_) => Warn::InnerShadow,
                 EffectKind::LayerBlur(_) => Warn::LayerBlur,
@@ -173,6 +173,8 @@ impl<'a> Walker<'a> {
                 EffectKind::Texture(_) => Warn::Texture,
                 EffectKind::Glass(_) => Warn::Glass,
                 EffectKind::Shader(_) => Warn::Shader,
+                other if other.is_custom_fx() => Warn::Shader,
+                _ => Warn::Shader,
             };
             self.note(w, n);
         }

@@ -1069,6 +1069,51 @@ pub enum EffectKind {
     Glass(Glass),
     /// A generated pattern over the layer.
     Shader(Shader),
+    /// Luminous outer glow / bloom.
+    OuterGlow(crate::custom_fx::OuterGlow),
+    /// Glowing inner rim.
+    InnerGlow(crate::custom_fx::InnerGlow),
+    /// Darkened or tinted edge vignette.
+    Vignette(crate::custom_fx::Vignette),
+    /// Sticker-style outline tracing alpha silhouette.
+    AlphaOutline(crate::custom_fx::AlphaOutline),
+    /// Radial zoom blur.
+    ZoomBlur(crate::custom_fx::ZoomBlur),
+    /// Directional motion blur.
+    MotionBlur(crate::custom_fx::MotionBlur),
+    /// Chromatic aberration (RGB split).
+    ChromaticAberration(crate::custom_fx::ChromaticAberration),
+    /// Manga / print halftone dot screen.
+    Halftone(crate::custom_fx::Halftone),
+    /// Cyber glitch and CRT scanlines.
+    Glitch(crate::custom_fx::Glitch),
+    /// Pixelate / mosaic blocks.
+    Pixelate(crate::custom_fx::Pixelate),
+    /// Unsharp mask sharpening.
+    Sharpen(crate::custom_fx::Sharpen),
+    /// Two-color gradient map / duotone.
+    GradientMap(crate::custom_fx::GradientMap),
+}
+
+impl EffectKind {
+    /// Whether this effect is one of the custom pixel-post-processing effects.
+    pub fn is_custom_fx(&self) -> bool {
+        matches!(
+            self,
+            EffectKind::OuterGlow(_)
+                | EffectKind::InnerGlow(_)
+                | EffectKind::Vignette(_)
+                | EffectKind::AlphaOutline(_)
+                | EffectKind::ZoomBlur(_)
+                | EffectKind::MotionBlur(_)
+                | EffectKind::ChromaticAberration(_)
+                | EffectKind::Halftone(_)
+                | EffectKind::Glitch(_)
+                | EffectKind::Pixelate(_)
+                | EffectKind::Sharpen(_)
+                | EffectKind::GradientMap(_)
+        )
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -1098,7 +1143,7 @@ impl Effect {
     }
 
     /// Effect types in the order the Design panel lists them: (label, type name).
-    pub const TYPES: [(&str, &str); 8] = [
+    pub const TYPES: [(&str, &str); 20] = [
         ("Drop shadow", "dropShadow"),
         ("Inner shadow", "innerShadow"),
         ("Layer blur", "layerBlur"),
@@ -1107,6 +1152,18 @@ impl Effect {
         ("Texture", "texture"),
         ("Glass", "glass"),
         ("Shader", "shader"),
+        ("Outer glow", "outerGlow"),
+        ("Inner glow", "innerGlow"),
+        ("Vignette", "vignette"),
+        ("Alpha outline", "alphaOutline"),
+        ("Zoom blur", "zoomBlur"),
+        ("Motion blur", "motionBlur"),
+        ("Chromatic aberration", "chromaticAberration"),
+        ("Halftone", "halftone"),
+        ("Glitch / CRT", "glitch"),
+        ("Pixelate", "pixelate"),
+        ("Sharpen", "sharpen"),
+        ("Gradient map", "gradientMap"),
     ];
 
     fn of(kind: EffectKind) -> Self {
@@ -1136,6 +1193,42 @@ impl Effect {
     pub fn shader() -> Self {
         Self::of(EffectKind::Shader(Shader::default()))
     }
+    pub fn outer_glow() -> Self {
+        Self::of(EffectKind::OuterGlow(crate::custom_fx::OuterGlow::default()))
+    }
+    pub fn inner_glow() -> Self {
+        Self::of(EffectKind::InnerGlow(crate::custom_fx::InnerGlow::default()))
+    }
+    pub fn vignette() -> Self {
+        Self::of(EffectKind::Vignette(crate::custom_fx::Vignette::default()))
+    }
+    pub fn alpha_outline() -> Self {
+        Self::of(EffectKind::AlphaOutline(crate::custom_fx::AlphaOutline::default()))
+    }
+    pub fn zoom_blur() -> Self {
+        Self::of(EffectKind::ZoomBlur(crate::custom_fx::ZoomBlur::default()))
+    }
+    pub fn motion_blur() -> Self {
+        Self::of(EffectKind::MotionBlur(crate::custom_fx::MotionBlur::default()))
+    }
+    pub fn chromatic_aberration() -> Self {
+        Self::of(EffectKind::ChromaticAberration(crate::custom_fx::ChromaticAberration::default()))
+    }
+    pub fn halftone() -> Self {
+        Self::of(EffectKind::Halftone(crate::custom_fx::Halftone::default()))
+    }
+    pub fn glitch() -> Self {
+        Self::of(EffectKind::Glitch(crate::custom_fx::Glitch::default()))
+    }
+    pub fn pixelate() -> Self {
+        Self::of(EffectKind::Pixelate(crate::custom_fx::Pixelate::default()))
+    }
+    pub fn sharpen() -> Self {
+        Self::of(EffectKind::Sharpen(crate::custom_fx::Sharpen::default()))
+    }
+    pub fn gradient_map() -> Self {
+        Self::of(EffectKind::GradientMap(crate::custom_fx::GradientMap::default()))
+    }
 
     /// A new effect of a type named like `dropShadow`, `drop shadow` or `DROP_SHADOW` (`blur` is
     /// a layer blur), with its defaults.
@@ -1149,6 +1242,18 @@ impl Effect {
             "texture" => Self::texture(),
             "glass" => Self::glass(),
             "shader" => Self::shader(),
+            "outerglow" | "bloom" => Self::outer_glow(),
+            "innerglow" => Self::inner_glow(),
+            "vignette" => Self::vignette(),
+            "alphaoutline" | "outline" | "stickerstroke" => Self::alpha_outline(),
+            "zoomblur" | "radialblur" => Self::zoom_blur(),
+            "motionblur" => Self::motion_blur(),
+            "chromaticaberration" | "rgbsplit" => Self::chromatic_aberration(),
+            "halftone" => Self::halftone(),
+            "glitch" | "crt" | "glitch/crt" => Self::glitch(),
+            "pixelate" | "mosaic" => Self::pixelate(),
+            "sharpen" => Self::sharpen(),
+            "gradientmap" | "duotone" => Self::gradient_map(),
             _ => return None,
         })
     }
@@ -1163,6 +1268,18 @@ impl Effect {
             EffectKind::Texture(_) => "Texture",
             EffectKind::Glass(_) => "Glass",
             EffectKind::Shader(_) => "Shader",
+            EffectKind::OuterGlow(_) => "Outer glow",
+            EffectKind::InnerGlow(_) => "Inner glow",
+            EffectKind::Vignette(_) => "Vignette",
+            EffectKind::AlphaOutline(_) => "Alpha outline",
+            EffectKind::ZoomBlur(_) => "Zoom blur",
+            EffectKind::MotionBlur(_) => "Motion blur",
+            EffectKind::ChromaticAberration(_) => "Chromatic aberration",
+            EffectKind::Halftone(_) => "Halftone",
+            EffectKind::Glitch(_) => "Glitch / CRT",
+            EffectKind::Pixelate(_) => "Pixelate",
+            EffectKind::Sharpen(_) => "Sharpen",
+            EffectKind::GradientMap(_) => "Gradient map",
         }
     }
     /// How far outside the node's bounds this effect can paint (a shadow's spread at a sharp
@@ -1175,13 +1292,29 @@ impl Effect {
             EffectKind::DropShadow(s) => s.reach(s.spread),
             EffectKind::LayerBlur(b) => b.max_radius() * 1.5,
             EffectKind::Texture(t) if !t.clip_to_shape => t.radius.abs(),
+            EffectKind::OuterGlow(g) => g.reach(),
+            EffectKind::AlphaOutline(o) => o.reach(),
+            EffectKind::MotionBlur(m) => m.reach(),
+            EffectKind::ChromaticAberration(c) => c.reach(),
+            EffectKind::Glitch(g) => g.reach(),
             _ => 0.0,
         }
     }
     /// Whether this is a visible layer blur or texture: what moves the layer's own pixels, one
     /// after another in list order.
     pub fn moves_the_layer(&self) -> bool {
-        self.visible && matches!(self.kind, EffectKind::LayerBlur(_) | EffectKind::Texture(_))
+        self.visible
+            && matches!(
+                self.kind,
+                EffectKind::LayerBlur(_)
+                    | EffectKind::Texture(_)
+                    | EffectKind::OuterGlow(_)
+                    | EffectKind::AlphaOutline(_)
+                    | EffectKind::ZoomBlur(_)
+                    | EffectKind::MotionBlur(_)
+                    | EffectKind::ChromaticAberration(_)
+                    | EffectKind::Glitch(_)
+            )
     }
     /// A layer or background blur's settings.
     pub fn blur(&self) -> Option<&Blur> {
@@ -1197,7 +1330,7 @@ impl Effect {
             _ => None,
         }
     }
-    /// The effect's colour (`secondary`: a duo noise's or a shader's second colour), if it has one.
+    /// The effect's colour (`secondary`: a duo noise's, shader's, halftone's or gradient map's second colour), if it has one.
     pub fn color(&self, secondary: bool) -> Option<Color> {
         match (&self.kind, secondary) {
             (EffectKind::DropShadow(s) | EffectKind::InnerShadow(s), false) => Some(s.color),
@@ -1205,6 +1338,14 @@ impl Effect {
             (EffectKind::Noise(n), true) => Some(n.secondary),
             (EffectKind::Shader(s), false) => Some(s.color),
             (EffectKind::Shader(s), true) => Some(s.secondary),
+            (EffectKind::OuterGlow(g), false) => Some(g.color),
+            (EffectKind::InnerGlow(g), false) => Some(g.color),
+            (EffectKind::Vignette(v), false) => Some(v.color),
+            (EffectKind::AlphaOutline(o), false) => Some(o.color),
+            (EffectKind::Halftone(h), false) => Some(h.color),
+            (EffectKind::Halftone(h), true) => Some(h.secondary),
+            (EffectKind::GradientMap(g), false) => Some(g.color),
+            (EffectKind::GradientMap(g), true) => Some(g.secondary),
             _ => None,
         }
     }
@@ -1216,6 +1357,14 @@ impl Effect {
             (EffectKind::Noise(n), true) => Some(&mut n.secondary),
             (EffectKind::Shader(s), false) => Some(&mut s.color),
             (EffectKind::Shader(s), true) => Some(&mut s.secondary),
+            (EffectKind::OuterGlow(g), false) => Some(&mut g.color),
+            (EffectKind::InnerGlow(g), false) => Some(&mut g.color),
+            (EffectKind::Vignette(v), false) => Some(&mut v.color),
+            (EffectKind::AlphaOutline(o), false) => Some(&mut o.color),
+            (EffectKind::Halftone(h), false) => Some(&mut h.color),
+            (EffectKind::Halftone(h), true) => Some(&mut h.secondary),
+            (EffectKind::GradientMap(g), false) => Some(&mut g.color),
+            (EffectKind::GradientMap(g), true) => Some(&mut g.secondary),
             _ => None,
         }
     }

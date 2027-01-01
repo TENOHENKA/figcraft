@@ -205,7 +205,7 @@ fn drop_shadows(n: &Node) -> impl Iterator<Item = &Shadow> {
 /// or `None` when its pixels do that (layers that aren't one outline; effects that move the
 /// pixels past the paints) or no shadow hides.
 pub fn hiding_cover(doc: &Document, n: &Node) -> Option<Vec<Outline>> {
-    let moved = n.effects.iter().any(|e| matches!(e.kind, EffectKind::LayerBlur(_) | EffectKind::Texture(_)) && e.reach() > 0.0);
+    let moved = n.effects.iter().any(|e| e.moves_the_layer() && e.reach() > 0.0);
     if moved || !drop_shadows(n).any(|s| !s.show_behind) {
         return None;
     }

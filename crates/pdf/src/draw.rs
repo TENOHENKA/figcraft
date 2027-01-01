@@ -340,7 +340,10 @@ impl<'a> Exporter<'a> {
         // Background blur and glass: an image drawn from what lies under the node, under its
         // content (nothing in a soft mask is seen).
         let shows_backdrop = !as_mask && self.masking == 0 && self.tiling == 0 && figcraft_render::backdrop::has_effects(n);
-        if fx.iter().any(|k| matches!(k, EffectKind::LayerBlur { .. } | EffectKind::Noise(_) | EffectKind::Texture(_) | EffectKind::Shader(_))) {
+        if fx
+            .iter()
+            .any(|k| matches!(k, EffectKind::LayerBlur { .. } | EffectKind::Noise(_) | EffectKind::Texture(_) | EffectKind::Shader(_)) || k.is_custom_fx())
+        {
             // Effects that change every pixel: the renderer draws the whole node. A shader
             // recolours its backdrop effects too, as on the canvas: they go into the node's image.
             let backdrop_in_node = shows_backdrop && fx.iter().any(|k| matches!(k, EffectKind::Shader(_)));

@@ -1771,6 +1771,18 @@ fn common(e: &mut Element, n: &Node) {
             EffectKind::Texture(_) => "texture",
             EffectKind::Glass(_) => "glass",
             EffectKind::Shader(_) => "shader",
+            EffectKind::OuterGlow(_) => "outer glow",
+            EffectKind::InnerGlow(_) => "inner glow",
+            EffectKind::Vignette(_) => "vignette",
+            EffectKind::AlphaOutline(_) => "alpha outline",
+            EffectKind::ZoomBlur(_) => "zoom blur",
+            EffectKind::MotionBlur(_) => "motion blur",
+            EffectKind::ChromaticAberration(_) => "chromatic aberration",
+            EffectKind::Halftone(_) => "halftone",
+            EffectKind::Glitch(_) => "glitch / crt",
+            EffectKind::Pixelate(_) => "pixelate",
+            EffectKind::Sharpen(_) => "sharpen",
+            EffectKind::GradientMap(_) => "gradient map",
         });
     }
     if n.is_mask {
